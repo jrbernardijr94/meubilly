@@ -1349,8 +1349,9 @@ async function loadWorkspaceFinancialData(){
  return cats.length+cards.length+txs.length+buds.length>0;
 }
 async function syncStateToSupabase(sourceState=state){
- if(!authUser||!authProfile?.current_workspace_id||supabaseSyncBusy)return;
- supabaseSyncBusy=true;
+ if(!authUser||!authProfile?.current_workspace_id)return;
+ if(supabaseSyncBusy){window.__billySyncAgain=true;return}
+ supabaseSyncBusy=true;window.__billySyncAgain=false;
  const wid=authProfile.current_workspace_id, src=normalizeStateForRemote(sourceState);
  try{
    for(const table of ['transactions','budgets','category_rules','imports','cards','categories']){let {error}=await billySupabase.from(table).delete().eq('workspace_id',wid);if(error)throw error}
@@ -1369,7 +1370,7 @@ async function syncStateToSupabase(sourceState=state){
    await billySupabase.from('workspaces').update({data_initialized_at:new Date().toISOString()}).eq('id',wid);
    persistLocalCache();
  }catch(err){console.error('BILLY sync:',err);toast('Não foi possível sincronizar os dados com a nuvem.');}
- finally{supabaseSyncBusy=false}
+ finally{supabaseSyncBusy=false;if(window.__billySyncAgain){window.__billySyncAgain=false;scheduleSupabaseSync()}}
 }
 function scheduleSupabaseSync(){if(!remoteStateReady||!authUser||!authProfile?.current_workspace_id)return;clearTimeout(supabaseSyncTimer);supabaseSyncTimer=setTimeout(()=>syncStateToSupabase(),650)}
 async function maybeOfferLegacyMigration(remoteHasData){
