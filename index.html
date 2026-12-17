@@ -8885,5 +8885,46 @@ body.light-theme .v162-aud{background:#f3f6f9;color:#5b6b7d}body.light-theme .v1
 })();
 </script>
 
+<style id="v163-motion-css">
+/* animação de entrada só na troca de tela, suave e única */
+.v151-enter{animation:none!important}
+body.v163-go #view{animation:v163In .26s cubic-bezier(.2,.7,.2,1) both}
+@keyframes v163In{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view{transition:none!important}
+/* carregando */
+#v163Load{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#060d17;transition:opacity .35s ease,visibility 0s .35s}
+#v163Load.out{opacity:0;visibility:hidden;pointer-events:none}
+#v163Load .bx{position:relative;width:150px;height:150px;display:grid;place-items:center}
+#v163Load .rg{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(23,227,154,.12);border-top-color:#17e39a;animation:v163Spin .9s linear infinite}
+#v163Load img{width:96px;height:auto;animation:v163Beat 1.4s ease-in-out infinite}
+@keyframes v163Spin{to{transform:rotate(360deg)}}
+@keyframes v163Beat{0%,100%{transform:scale(.94);opacity:.85}50%{transform:scale(1);opacity:1}}
+body.light-theme #v163Load{background:#f4f7fa}
+@media (prefers-reduced-motion:reduce){#v163Load .rg,#v163Load img,body.v163-go #view{animation:none!important}}
+</style>
+<script id="v163-motion-js">
+(function(){
+  // 1) loader de abertura
+  const L=document.createElement('div');L.id='v163Load';L.innerHTML='<div class="bx"><div class="rg"></div><img alt="Billy"></div>';
+  const logo=document.querySelector('img.v114-brand-logo, .v114-brand-logo img, img.login-brand-logo');if(logo)L.querySelector('img').src=logo.src;
+  document.body.appendChild(L);
+  const t0=Date.now();
+  function ready(){try{return (!authUser)||(remoteStateReady&&document.getElementById('view')&&document.getElementById('view').children.length>0)}catch(e){return true}}
+  (function wait(){if(ready()||Date.now()-t0>12000){setTimeout(()=>L.classList.add('out'),Math.max(0,450-(Date.now()-t0)))}else setTimeout(wait,120)})();
+  window.v163Loading=on=>{L.classList.toggle('out',!on)};
+  // 2) animação só quando muda tela ou mês
+  let last='';let tm=null;
+  const oR=render;
+  render=function(){
+    const key=(typeof page!=='undefined'?page:'')+'|'+(typeof month==='function'?month():'');
+    const changed=key!==last;last=key;
+    const r=oR.apply(this,arguments);
+    if(changed){document.body.classList.remove('v163-go');void document.body.offsetWidth;document.body.classList.add('v163-go');clearTimeout(tm);tm=setTimeout(()=>document.body.classList.remove('v163-go'),320)}
+    return r;
+  };
+  window.render=render;
+})();
+</script>
+
 </body>
 </html>
