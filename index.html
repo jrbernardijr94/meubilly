@@ -8845,5 +8845,45 @@ body.light-theme .v161{background:#fff;border-color:#e3e8ef}
 })();
 </script>
 
+<style id="v162-audit-css">
+.v162-aud{display:flex;flex-direction:column;gap:4px;margin:-4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(120,160,200,.07);font-size:12.5px;color:#8fa3bb;font-weight:600;min-height:18px}
+.v162-aud b{color:#c9d6e5;font-weight:800}
+.v162-aud.ld{opacity:.6}
+body.light-theme .v162-aud{background:#f3f6f9;color:#5b6b7d}body.light-theme .v162-aud b{color:#203040}
+</style>
+<script id="v162-audit-js">
+(function(){
+  const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+  const fmt=d=>{try{const x=new Date(d);return x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+  const cache=new Map();
+  async function load(id){
+    if(cache.has(id))return cache.get(id);
+    try{const {data,error}=await billySupabase.rpc('billy_tx_audit',{p_id:id});if(error||!data||!data[0])return null;cache.set(id,data[0]);setTimeout(()=>cache.delete(id),20000);return data[0]}catch(e){return null}
+  }
+  function html(a){
+    if(!a)return '';
+    const who=a.created_via==='claude'?'Claude':first(a.created_by)||'—';
+    let l=[`Lançado por <b>${esc(who)}</b> · ${fmt(a.launched_at)}`];
+    if(a.updated_at)l.push(`Alterado por <b>${esc(a.updated_by==='Claude'?'Claude':first(a.updated_by)||'—')}</b> · ${fmt(a.updated_at)}`);
+    if(a.paid_at)l.push(`Pago por <b>${esc(a.paid_by==='Claude'?'Claude':first(a.paid_by)||'—')}</b> · ${fmt(a.paid_at)}`);
+    return l.map(x=>`<span>${x}</span>`).join('');
+  }
+  const oM=window.v156Menu;
+  window.v156Menu=function(id){
+    const r=oM.apply(this,arguments);
+    try{
+      const sh=document.querySelector('.v155-sheet');const mh=sh&&sh.querySelector('.mh');
+      if(mh&&!sh.querySelector('.v162-aud')){
+        const box=document.createElement('div');box.className='v162-aud ld';box.innerHTML='<span>Carregando…</span>';mh.insertAdjacentElement('afterend',box);
+        load(String(id)).then(a=>{const h=html(a);if(h){box.innerHTML=h;box.classList.remove('ld')}else box.remove()});
+      }
+    }catch(e){}
+    return r;
+  };
+  // ao salvar, o próximo menu busca de novo
+  const oS=window.scheduleSupabaseSync;if(typeof oS==='function')window.scheduleSupabaseSync=function(){cache.clear();return oS.apply(this,arguments)};
+})();
+</script>
+
 </body>
 </html>
