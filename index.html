@@ -8849,6 +8849,11 @@ body.light-theme .v161{background:#fff;border-color:#e3e8ef}
 .v162-aud{display:flex;flex-direction:column;gap:4px;margin:-4px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(120,160,200,.07);font-size:12.5px;color:#8fa3bb;font-weight:600;min-height:18px}
 .v162-aud b{color:#c9d6e5;font-weight:800}
 .v162-aud.ld{opacity:.6}
+.v162-pg{margin-top:6px;padding-top:8px;border-top:1px solid rgba(120,160,200,.15);display:flex;flex-direction:column;gap:7px}
+.v162-pg .h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7f93ab;font-weight:800}
+.v162-pg .r{display:flex;flex-direction:column;gap:1px}
+.v162-pg .r .v{color:#17e39a}.v162-pg .r.neg .v{color:#ff6b7a}
+.v162-pg small{font-size:11.5px;color:#7f93ab;font-weight:600}
 body.light-theme .v162-aud{background:#f3f6f9;color:#5b6b7d}body.light-theme .v162-aud b{color:#203040}
 </style>
 <script id="v162-audit-js">
@@ -8860,13 +8865,23 @@ body.light-theme .v162-aud{background:#f3f6f9;color:#5b6b7d}body.light-theme .v1
     if(cache.has(id))return cache.get(id);
     try{const {data,error}=await billySupabase.rpc('billy_tx_audit',{p_id:id});if(error||!data||!data[0])return null;cache.set(id,data[0]);setTimeout(()=>cache.delete(id),20000);return data[0]}catch(e){return null}
   }
+  function by(name,via){const n=first(name)||'—';return `<b>${esc(n)}</b>${via==='claude'?' via Claude':''}`}
+  const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const dm=d=>{const p=String(d||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
   function html(a){
     if(!a)return '';
-    const who=a.created_via==='claude'?'Claude':first(a.created_by)||'—';
-    let l=[`Lançado por <b>${esc(who)}</b> · ${fmt(a.launched_at)}`];
-    if(a.updated_at)l.push(`Alterado por <b>${esc(a.updated_by==='Claude'?'Claude':first(a.updated_by)||'—')}</b> · ${fmt(a.updated_at)}`);
-    if(a.paid_at)l.push(`Pago por <b>${esc(a.paid_by==='Claude'?'Claude':first(a.paid_by)||'—')}</b> · ${fmt(a.paid_at)}`);
-    return l.map(x=>`<span>${x}</span>`).join('');
+    let l=[`Lançado por ${by(a.created_by,a.created_via)} · ${fmt(a.launched_at)}`];
+    if(a.updated_at)l.push(`Alterado por ${by(a.updated_by,a.updated_via)} · ${fmt(a.updated_at)}`);
+    const ps=Array.isArray(a.payments)?a.payments:[];
+    if(!ps.length&&a.paid_at)l.push(`Pago por ${by(a.paid_by,a.paid_via)} · ${fmt(a.paid_at)}`);
+    let out=l.map(x=>`<span>${x}</span>`).join('');
+    if(ps.length){
+      const verbo=a.tx_type==='income'?'Recebido':'Pago';
+      out+=`<div class="v162-pg"><div class="h">${a.tx_type==='income'?'Recebimentos':'Pagamentos'}</div>`+ps.map(p=>{
+        const neg=Number(p.amount)<0;
+        return `<div class="r${neg?' neg':''}"><div><b>${dm(p.date)}</b> · ${neg?'Desfeito':verbo} <b class="v">${brl(Math.abs(p.amount))}</b></div><small>por ${by(p.by,p.via)} em ${fmt(p.at)}</small></div>`}).join('')+`</div>`;
+    }
+    return out;
   }
   const oM=window.v156Menu;
   window.v156Menu=function(id){
@@ -8923,6 +8938,63 @@ body.light-theme #v163Load{background:#f4f7fa}
     return r;
   };
   window.render=render;
+})();
+</script>
+
+<style id="v164-scroll-css">
+/* rolagem sem pulos no celular: nada que está no fluxo muda de tamanho ao rolar */
+@media (max-width:1024px){
+  .main,body.sidebar-collapsed .main,body.mobile-scrolled .main,body.mobile-scrolled.sidebar-collapsed .main{padding-top:92px!important;transition:none!important}
+  body:not(.page-dashboard):not(.page-cardInvoice) .topbar,
+  body.mobile-scrolled:not(.page-dashboard):not(.page-cardInvoice) .topbar{
+    position:sticky!important;top:66px!important;z-index:44!important;
+    margin:0 0 10px!important;padding:8px 3px 7px!important;transition:none!important;border-top-width:1px!important;border-bottom-width:1px!important;border-top-style:solid!important;border-bottom-style:solid!important}
+  body.mobile-scrolled:not(.page-dashboard):not(.page-cardInvoice) .topbar{background:rgba(7,13,22,.9)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+  body.light-theme.mobile-scrolled:not(.page-dashboard):not(.page-cardInvoice) .topbar{background:rgba(255,255,255,.92)!important}
+  .topbar .title p{display:none!important}
+  .topbar .toolbar{margin-top:7px!important}
+  html,body{overscroll-behavior-y:none}
+}
+</style>
+
+<style id="v165-monthbar-css">
+#v165Bar{display:none}
+@media (max-width:1024px){
+  #v165Bar{display:flex;position:fixed;left:0;right:0;top:86px;z-index:60;padding:6px 14px 8px;background:rgba(6,12,21,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 22px rgba(0,0,0,.18);transition:top .2s ease}
+  body.mobile-scrolled #v165Bar{top:58px}
+  body.page-cadastro #v165Bar,body.billy-auth-mode #v165Bar{display:none}
+  #v165Bar .in{flex:1;display:grid;grid-template-columns:52px 1fr 52px;height:42px;border:1px solid rgba(120,160,200,.22);border-radius:14px;background:rgba(16,26,42,.9);overflow:hidden}
+  #v165Bar button{all:unset;display:grid;place-items:center;color:#cfe0f2;font-size:24px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #v165Bar button:active{background:rgba(255,255,255,.06)}
+  #v165Bar .lb{display:flex;align-items:center;justify-content:center;gap:9px;border-left:1px solid rgba(120,160,200,.16);border-right:1px solid rgba(120,160,200,.16);font-weight:800;font-size:16px;color:#fff}
+  #v165Bar .lb svg{width:19px;height:19px;fill:none;stroke:#3fa7ff;stroke-width:2;stroke-linecap:round}
+  #v165Bar .lb .hj{display:none;font-size:11px;font-weight:800;color:#17e39a;background:rgba(23,227,154,.12);padding:3px 7px;border-radius:99px}
+  #v165Bar.other .lb .hj{display:inline}
+  body.light-theme #v165Bar{background:rgba(244,247,250,.94)}
+  body.light-theme #v165Bar .in{background:#fff;border-color:#c9d8e7}
+  body.light-theme #v165Bar .lb{color:#172235;border-color:#dbe5ee}
+  body.light-theme #v165Bar button{color:#172235}
+  /* o seletor sai das páginas; o espaço do topo é fixo para não pular */
+  .topbar .v115-period,.billy-mobile-hero .v115-period,.billy-mobile-hero .billy-month-pill{display:none!important}
+  .main,body.sidebar-collapsed .main,body.mobile-scrolled .main,body.mobile-scrolled.sidebar-collapsed .main{padding-top:146px!important}
+  body.page-cadastro .main{padding-top:92px!important}
+  body:not(.page-dashboard):not(.page-cardInvoice) .topbar,
+  body.mobile-scrolled:not(.page-dashboard):not(.page-cardInvoice) .topbar{position:relative!important;top:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
+}
+</style>
+<script id="v165-monthbar-js">
+(function(){
+  const cur=()=>billyCurrentMonthKey();
+  // ao abrir o app, sempre o mês atual; dentro da mesma sessão o mês escolhido vale para todas as páginas
+  try{if(!sessionStorage.getItem('v165open')){sessionStorage.setItem('v165open','1');currentMonth=cur();['fin.currentMonth','fin.month.v59','fin.month.v58','fin.month.v55','fin.month.v54'].forEach(k=>localStorage.setItem(k,currentMonth))}}catch(e){}
+  const full=m=>{let [y,mo]=String(m||'').split('-').map(Number);if(!y||!mo)return'';let s=new Date(y,mo-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1)};
+  const B=document.createElement('div');B.id='v165Bar';
+  B.innerHTML='<div class="in"><button type="button" aria-label="Mês anterior" onclick="shiftBillyMonth(-1)">‹</button><div class="lb" onclick="v165Today()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span></span><em class="hj">Hoje</em></div><button type="button" aria-label="Próximo mês" onclick="shiftBillyMonth(1)">›</button></div>';
+  document.body.appendChild(B);
+  function upd(){B.querySelector('.lb span').textContent=full(month());B.classList.toggle('other',month()!==cur())}
+  window.v165Today=function(){if(month()===cur())return;currentMonth=cur();['fin.currentMonth','fin.month.v59'].forEach(k=>localStorage.setItem(k,currentMonth));render()};
+  const oR=render;render=function(){const r=oR.apply(this,arguments);try{upd()}catch(e){}return r};window.render=render;
+  upd();
 })();
 </script>
 

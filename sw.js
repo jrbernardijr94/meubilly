@@ -13,7 +13,7 @@ self.addEventListener('fetch',e=>{
 // Lembretes de vencimento
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){d={title:'Billy',body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'Billy',{body:d.body||'',icon:'/icon-192.png',badge:'/icon-192.png',tag:'billy-vencimentos',renotify:true,data:{url:d.url||'/'}}));
+  e.waitUntil(self.registration.showNotification(d.title||'Billy',{body:d.body||'',icon:'/icon-192.png',badge:'/badge-96.png',tag:'billy-vencimentos',renotify:true,data:{url:d.url||'/'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();
