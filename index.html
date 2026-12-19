@@ -7738,7 +7738,7 @@ body.light-theme #v158Float{background:rgba(255,255,255,.95)}body.light-theme #v
   window.v151TakeSnapshot=v151TakeSnapshot;
   const _load=loadWorkspaceFinancialData;
   async function _loadRaw(){let r=await _load.apply(this,arguments);
-    try{if(authProfile?.current_workspace_id&&(state.tx||[]).length){let q=await billySupabase.from('transactions').select('id,paid_amount,paid_date').eq('workspace_id',authProfile.current_workspace_id).or('paid_amount.not.is.null,paid_date.not.is.null');if(!q.error){let mp=new Map((q.data||[]).map(x=>[x.id,x]));state.tx.forEach(t=>{let x=mp.get(t.id);if(x){t.paidAmount=x.paid_amount!=null?Number(x.paid_amount):undefined;t.paidDate=x.paid_date||undefined}});persistLocalCache()}}}catch(e){console.warn('BILLY paid cols',e)}try{await v151TakeSnapshot()}catch(e){console.warn(e);SNAP=null}return r}
+    try{if(authProfile?.current_workspace_id&&(state.tx||[]).length){let q=await billySupabase.from('transactions').select('id,paid_amount,paid_date,pay_account_id').eq('workspace_id',authProfile.current_workspace_id).or('paid_amount.not.is.null,paid_date.not.is.null');if(!q.error){let mp=new Map((q.data||[]).map(x=>[x.id,x]));state.tx.forEach(t=>{let x=mp.get(t.id);if(x){t.paidAmount=x.paid_amount!=null?Number(x.paid_amount):undefined;t.paidDate=x.paid_date||undefined;t.payAccount=x.pay_account_id||undefined}});persistLocalCache()}}}catch(e){console.warn('BILLY paid cols',e)}try{await v151TakeSnapshot()}catch(e){console.warn(e);SNAP=null}return r}
   const PKEY=()=>'billy.v151.pending.'+(authProfile?.current_workspace_id||'');
   function savePending(){try{if(!SNAP)return;localStorage.setItem(PKEY(),JSON.stringify({wid:SNAP.wid,catIds:[...SNAP.catIds],snap:SNAP.state,local:state,at:Date.now()}))}catch(e){console.warn('BILLY pending:',e)}}
   function clearPending(){try{localStorage.removeItem(PKEY())}catch(e){}}
@@ -7775,8 +7775,8 @@ body.light-theme #v158Float{background:rgba(255,255,255,.95)}body.light-theme #v
   }
   window.v151Status=v151Status;
 
-  function txRow(t,wid,catIds,cardIds){return{id:t.id,workspace_id:wid,user_id:authUser.id,type:t.type,description:t.description||'Lançamento',amount:Number(t.amount||0),transaction_date:t.date||new Date().toISOString().slice(0,10),status:t.status==='paid'?'paid':'pending',category_id:catIds.get(t.category)||null,card_id:cardIds.get(t.card)||null,invoice_month:dateMonthToDb(t.invoiceMonth),installment_current:Number(t.installmentIndex||0)||null,installment_total:Number(t.installmentTotal||0)||null,import_id:t.importId||null,import_source:t.source||null,paid_amount:t.status==='paid'?null:(Number(t.paidAmount||0)>0?Number(t.paidAmount):null),paid_date:t.paidDate||null}}
-  function txKey(t){return JSON.stringify([Number(t.paidAmount||0)||0,t.paidDate||'',t.type,t.description||'',Number(t.amount||0),t.date||'',t.status==='paid'?'paid':'pending',t.category||'',t.card||'',t.invoiceMonth||'',Number(t.installmentIndex||0)||null,Number(t.installmentTotal||0)||null,t.importId||null,t.source||null])}
+  function txRow(t,wid,catIds,cardIds){return{id:t.id,workspace_id:wid,user_id:authUser.id,type:t.type,description:t.description||'Lançamento',amount:Number(t.amount||0),transaction_date:t.date||new Date().toISOString().slice(0,10),status:t.status==='paid'?'paid':'pending',category_id:catIds.get(t.category)||null,card_id:cardIds.get(t.card)||null,invoice_month:dateMonthToDb(t.invoiceMonth),installment_current:Number(t.installmentIndex||0)||null,installment_total:Number(t.installmentTotal||0)||null,import_id:t.importId||null,import_source:t.source||null,paid_amount:t.status==='paid'?null:(Number(t.paidAmount||0)>0?Number(t.paidAmount):null),paid_date:t.paidDate||null,pay_account_id:t.payAccount||null}}
+  function txKey(t){return JSON.stringify([Number(t.paidAmount||0)||0,t.paidDate||'',t.type,t.description||'',Number(t.amount||0),t.date||'',t.status==='paid'?'paid':'pending',t.category||'',t.card||'',t.invoiceMonth||'',Number(t.installmentIndex||0)||null,Number(t.installmentTotal||0)||null,t.importId||null,t.source||null,t.payAccount||''])}
   function chunks(a,n){let o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o}
   async function ok(p){let r=await p;if(r.error)throw r.error;return r}
 
@@ -8995,6 +8995,101 @@ body.light-theme #v163Load{background:#f4f7fa}
   window.v165Today=function(){if(month()===cur())return;currentMonth=cur();['fin.currentMonth','fin.month.v59'].forEach(k=>localStorage.setItem(k,currentMonth));render()};
   const oR=render;render=function(){const r=oR.apply(this,arguments);try{upd()}catch(e){}return r};window.render=render;
   upd();
+})();
+</script>
+
+<style id="v166-contas-css">
+.v166-acc{display:flex;gap:10px;margin:2px 0 14px;overflow-x:auto;scrollbar-width:none}
+.v166-acc::-webkit-scrollbar{display:none}
+.v166-ac{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 220px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#7a1fd1,#5b16a6);color:#fff;box-shadow:0 10px 24px rgba(91,22,166,.25)}
+.v166-ac .lg{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:900;color:#820ad1;font-size:17px;letter-spacing:-.5px;flex:none}
+.v166-ac small{display:block;font-size:12px;font-weight:700;opacity:.8}
+.v166-ac b{display:block;font-size:20px;font-weight:900;margin-top:1px}
+.v166-ac b.neg{color:#ffd0d6}
+.v166-mv{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto;margin:4px 0 12px}
+.v166-mv .r{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(120,160,200,.12)}
+.v166-mv .r div{min-width:0}
+.v166-mv .r b{display:block;font-size:14px;color:#e8eef6;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v166-mv .r small{font-size:11.5px;color:#7f93ab;font-weight:600}
+.v166-mv .r .v{font-weight:900;font-size:14px;white-space:nowrap;color:#ff6b7a}
+.v166-mv .r .v.in{color:#17e39a}
+.v166-mv .em{padding:14px 2px;color:#7f93ab;font-size:13px;font-weight:600}
+.v166-big{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(130,10,209,.14);margin:4px 0 10px}
+.v166-big small{font-size:12px;color:#b9a4d9;font-weight:700}.v166-big b{font-size:22px;font-weight:900;color:#fff}
+.fl.v166-fl select{width:100%;height:46px;border-radius:12px;border:1px solid rgba(120,160,200,.25);background:#0b1626;color:#fff;font-weight:700;font-size:15px;padding:0 12px}
+body.light-theme .v166-mv .r b{color:#172235}body.light-theme .v166-big b{color:#2a0a4a}
+body.light-theme .fl.v166-fl select{background:#fff;color:#172235;border-color:#c9d8e7}
+</style>
+<script id="v166-contas-js">
+(function(){
+  let ACC=[];const LS='billy.payAccount';
+  const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const dm=d=>{const p=String(d||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:''};
+  const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+  async function loadAcc(){try{const {data,error}=await billySupabase.rpc('billy_accounts');if(!error){ACC=data||[];paint()}}catch(e){}}
+  window.v166Reload=loadAcc;
+  function block(){
+    if(!ACC.length)return '';
+    return `<div class="v166-acc">${ACC.map(a=>`<button type="button" class="v166-ac" onclick="v166Open('${a.id}')"><span class="lg">nu</span><span><small>${esc(a.name)}</small><b class="${Number(a.saldo)<0?'neg':''}">${brl(a.saldo)}</b></span></button>`).join('')}</div>`;
+  }
+  function paint(){
+    try{
+      if(typeof page==='undefined'||page!=='cards')return;
+      const tb=document.querySelector('#view .v158 .tb');if(!tb)return;
+      let ex=document.querySelector('#view .v166-acc');const h=block();
+      if(ex){if(h)ex.outerHTML=h;else ex.remove();return}
+      if(h)tb.insertAdjacentHTML('afterend',h);
+    }catch(e){}
+  }
+  window.v166Open=async function(id){
+    const a=ACC.find(x=>x.id===id);if(!a)return;
+    v155Sheet(`<div class="tt">${esc(a.name)}</div><div class="v166-big"><small>Saldo</small><b>${brl(a.saldo)}</b></div><div class="v166-mv" id="v166Mv"><div class="em">Carregando…</div></div>
+      <div class="bt"><button type="button" class="gh" onclick="v155Close()">Fechar</button><button type="button" class="pr" onclick="v166Adjust('${id}')">Ajustar saldo</button></div>`);
+    try{const {data}=await billySupabase.rpc('billy_account_moves',{p_id:id});const box=document.getElementById('v166Mv');if(!box)return;
+      box.innerHTML=(data&&data.length)?data.map(m=>{const inn=Number(m.amount)>0;return `<div class="r"><div><b>${esc(m.description||'')}</b><small>${dm(m.paid_date)} · ${esc(first(m.by_name))}${m.via==='claude'?' via Claude':''}</small></div><span class="v ${inn?'in':''}">${inn?'+':'−'} ${brl(Math.abs(m.amount))}</span></div>`}).join(''):'<div class="em">Nenhuma movimentação ainda.</div>';
+    }catch(e){}
+  };
+  window.v166Adjust=function(id){
+    const a=ACC.find(x=>x.id===id);if(!a)return;
+    v155Sheet(`<div class="tt">Ajustar saldo</div><div class="nm">${esc(a.name)}</div>
+      <label class="fl"><span>Saldo atual no banco</span><div class="mv"><em>R$</em><input id="v166S" inputmode="decimal" value="${Number(a.saldo).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" onfocus="this.select()"></div></label>
+      <div class="bt"><button type="button" class="gh" onclick="v155Close()">Cancelar</button><button type="button" class="pr" onclick="v166AdjOk('${id}')">Salvar</button></div>`);
+  };
+  window.v166AdjOk=async function(id){
+    let x=String(document.getElementById('v166S').value).replace(/[^\d,.-]/g,'');if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');const v=Math.round((parseFloat(x)||0)*100)/100;
+    const {error}=await billySupabase.rpc('billy_account_set_balance',{p_id:id,p_saldo:v});
+    if(error){toast('Não consegui salvar o saldo.');return}
+    v155Close();await loadAcc();try{v157Success('Saldo ajustado')}catch(e){}
+  };
+  // campo "Conta" nas telas de pagar e receber
+  function field(){
+    if(!ACC.length)return '';
+    let last='';try{last=localStorage.getItem(LS)||''}catch(e){}
+    if(last&&!ACC.some(a=>a.id===last))last='';
+    return `<label class="fl v166-fl"><span>Conta</span><select id="v166Acc"><option value="">Não informar</option>${ACC.map(a=>`<option value="${a.id}" ${a.id===last?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`;
+  }
+  function inject(){const sh=document.querySelector('.v155-sheet');const bt=sh&&sh.querySelector('.bt');if(bt&&!sh.querySelector('#v166Acc')&&sh.querySelector('#v155V,#v160V'))bt.insertAdjacentHTML('beforebegin',field())}
+  ['v155Pay','v160PaySheet'].forEach(n=>{const o=window[n];if(typeof o!=='function')return;window[n]=function(){const r=o.apply(this,arguments);try{inject()}catch(e){}return r}});
+  function withAccount(n){
+    const o=window[n];if(typeof o!=='function')return;
+    window[n]=function(){
+      const el=document.getElementById('v166Acc');const acc=el?el.value:null;
+      const before=new Map((state.tx||[]).map(t=>[t.id,paidOf(t)]));
+      const r=o.apply(this,arguments);
+      if(acc!==null){
+        try{localStorage.setItem(LS,acc)}catch(e){}
+        let ch=false;(state.tx||[]).forEach(t=>{const b=before.get(t.id);if(b!==undefined&&Math.abs(paidOf(t)-b)>0.004){t.payAccount=acc||undefined;ch=true}});
+        if(ch){try{save()}catch(e){}setTimeout(loadAcc,4000)}
+      }
+      return r;
+    };
+  }
+  withAccount('v155Confirm');withAccount('v160PayOk');
+  // undo de pagamento atualiza o saldo depois de gravar
+  ['v155Undo','v160Unpay'].forEach(n=>{const o=window[n];if(typeof o!=='function')return;window[n]=function(){const r=o.apply(this,arguments);setTimeout(loadAcc,5000);return r}});
+  const oR=render;render=function(){const r=oR.apply(this,arguments);paint();return r};window.render=render;
+  (function wait(n){try{if(typeof authUser!=='undefined'&&authUser&&billySupabase){loadAcc();return}}catch(e){}if(n<60)setTimeout(()=>wait(n+1),500)})(0);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAcc()});
 })();
 </script>
 
