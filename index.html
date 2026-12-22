@@ -8844,19 +8844,21 @@ body.light-theme .v161{background:#fff;border-color:#e3e8ef}
     const fx=d.E.v,pc=d.C.v,bd=d.livre||0,rec=d.R.v,lv=Math.round((rec-fx-pc-bd)*100)/100;
     return{m,rec,fx,pc,bd,lv};
   }
+  const cx=m=>{try{const x=window.v166Caixa&&v166Caixa(m);return x?`<small class="cx">caixa ${money(x.fim)}</small>`:''}catch(e){return ''}};
   function html(){
     const cur=month(),today=new Date().toISOString().slice(0,7);const start=today;const n=ALL?12:6;
     const rows=[];for(let i=0;i<n;i++){let r=row(add(start,i));if(r.rec>0||r.fx>0||r.pc>0)rows.push(r)}
     if(!rows.length)return '';
     const mx=Math.max(...rows.map(r=>Math.max(r.rec,r.fx+r.pc+r.bd)),1);
     return `<section class="c v161 v151-enter" id="v161Plan"><div class="h"><h3>Próximos meses</h3><a onclick="v161All()">${ALL?'Ver menos':'Ver o ano'}</a></div>
-      <div class="sub">Quanto sobra em cada mês depois das contas fixas, das parcelas e do orçamento</div>
+      <div class="sub">Sobra de cada mês e saldo em caixa acumulado</div>
       <div class="ms">${rows.map(r=>{const base=Math.max(r.rec,r.fx+r.pc+r.bd,1);const w=x=>Math.max(0,x)/base*100;const [y,mo]=r.m.split('-');
         return `<button type="button" class="m ${r.m===cur?'cur':''}" onclick="v161Go('${r.m}')"><div><b>${MS[Number(mo)-1]}/${y.slice(2)}</b><small>${money(r.rec)}</small></div>
           <div class="tr"><i class="fx" style="width:${w(r.fx)}%"></i><i class="pc" style="width:${w(r.pc)}%"></i><i class="bd" style="width:${w(r.bd)}%"></i><i class="lv" style="width:${w(r.lv)}%"></i></div>
-          <div class="v ${r.lv<0?'neg':'pos'}">${money(r.lv)}</div></button>`}).join('')}</div>
+          <div class="v ${r.lv<0?'neg':'pos'}">${money(r.lv)}${cx(r.m)}</div></button>`}).join('')}</div>
       <div class="lg"><span style="--c:#3a5a80">Contas fixas</span><span style="--c:#2fa9ff">Parcelas</span><span style="--c:#ffb22f">Orçamento a gastar</span><span style="--c:#17e39a">Livre</span></div></section>`;
   }
+  window.v161Re=()=>{const el=document.getElementById('v161Plan');if(el){const h=html();if(h)el.outerHTML=h}};
   window.v161All=()=>{ALL=!ALL;const el=document.getElementById('v161Plan');if(el)el.outerHTML=html()};
   window.v161Go=m=>{currentMonth=m;try{localStorage.setItem('fin.currentMonth',m)}catch(e){}window.scrollTo({top:0,behavior:'smooth'});render()};
   const oD=renderDashboard;
@@ -8896,9 +8898,9 @@ body.light-theme .v162-aud{background:#f3f6f9;color:#5b6b7d}body.light-theme .v1
     let out=l.map(x=>`<span>${x}</span>`).join('');
     if(ps.length){
       const verbo=a.tx_type==='income'?'Recebido':'Pago';
-      out+=`<div class="v162-pg"><div class="h">${a.tx_type==='income'?'Recebimentos':'Pagamentos'}</div>`+ps.map(p=>{
+      out+=`<div class="v162-pg"><div class="h">${a.tx_type==='income'?'Recebimentos':'Pagamentos'}</div>`+ps.map((p,k)=>{
         const neg=Number(p.amount)<0;
-        return `<div class="r${neg?' neg':''}"><div><b>${dm(p.date)}</b> · ${neg?'Desfeito':verbo} <b class="v">${brl(Math.abs(p.amount))}</b></div><small>por ${by(p.by,p.via)} em ${fmt(p.at)}</small></div>`}).join('')+`</div>`;
+        return `<div class="r${neg?' neg':''}"><div><b>${dm(p.date)}</b> · ${neg?(k===0?'Crédito':'Desfeito'):verbo} <b class="v">${brl(Math.abs(p.amount))}</b></div><small>por ${by(p.by,p.via)} em ${fmt(p.at)}</small></div>`}).join('')+`</div>`;
     }
     return out;
   }
@@ -9018,13 +9020,19 @@ body.light-theme #v163Load{background:#f4f7fa}
 </script>
 
 <style id="v166-contas-css">
-.v166-acc{display:flex;gap:10px;margin:2px 0 14px;overflow-x:auto;scrollbar-width:none}
-.v166-acc::-webkit-scrollbar{display:none}
-.v166-ac{all:unset;box-sizing:border-box;cursor:pointer;flex:1 0 220px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#7a1fd1,#5b16a6);color:#fff;box-shadow:0 10px 24px rgba(91,22,166,.25)}
-.v166-ac .lg{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:900;color:#820ad1;font-size:17px;letter-spacing:-.5px;flex:none}
-.v166-ac small{display:block;font-size:12px;font-weight:700;opacity:.8}
-.v166-ac b{display:block;font-size:20px;font-weight:900;margin-top:1px}
-.v166-ac b.neg{color:#ffd0d6}
+.v166-ac{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#0f3b36,#0c2434);border:1px solid rgba(23,227,154,.28);color:#fff}
+.v166-ac .lg{width:42px;height:42px;border-radius:13px;background:rgba(23,227,154,.16);display:grid;place-items:center;flex:none}
+.v166-ac .lg svg{width:22px;height:22px;fill:none;stroke:#17e39a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v166-ac small{display:block;font-size:11.5px;font-weight:800;color:#a9c4c6}
+.v166-ac b{display:block;font-size:20px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v166-ac .z{margin-left:auto;text-align:right}.v166-ac .z b{font-size:15px;color:#cfe3e4}
+.v166-ac b.neg{color:#ff8a98!important}
+.v166-p .v166-ac{margin-bottom:16px;border-radius:16px}
+.v166-p .v166-ac .z{font-size:12.5px;font-weight:800;color:#7fd9c0}
+.v152 .v166-p .bar .fl.cx{background:linear-gradient(90deg,#1f7fe0,#3fa7ff);color:#fff}
+.v152 .v166-p .bar .fl.or{background:linear-gradient(90deg,#e79a1c,#ffb22f);color:#1a1206}
+body.light-theme .v166-ac{background:linear-gradient(135deg,#e6fbf3,#eef6fb);color:#172235}
+body.light-theme .v166-ac small{color:#5b7390}
 .v166-mv{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow:auto;margin:4px 0 12px}
 .v166-mv .r{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(120,160,200,.12)}
 .v166-mv .r div{min-width:0}
@@ -9041,28 +9049,50 @@ body.light-theme .fl.v166-fl select{background:#fff;color:#172235;border-color:#
 </style>
 <script id="v166-contas-js">
 (function(){
-  let ACC=[];const LS='billy.payAccount';
+  let ACC=[];const LS='billy.caixa';try{ACC=JSON.parse(localStorage.getItem(LS)||'[]')||[]}catch(e){ACC=[]}
   const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const dm=d=>{const p=String(d||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:''};
   const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
-  async function loadAcc(){try{const {data,error}=await billySupabase.rpc('billy_accounts');if(!error){ACC=data||[];paint()}}catch(e){}}
+  async function loadAcc(){try{const {data,error}=await billySupabase.rpc('billy_accounts');if(!error){ACC=data||[];try{localStorage.setItem(LS,JSON.stringify(ACC))}catch(e){}paint()}}catch(e){}}
   window.v166Reload=loadAcc;
+  // Saldo em caixa: o que sobra num mês é o saldo inicial do seguinte
+  const nx=m=>{const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+  const curM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+  const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const nm=m=>MN[Number(m.slice(5))-1];
+  function caixa(m){
+    const a=ACC[0];if(!a)return null;let k=curM();if(m<k)return null;
+    let ini=Number(a.saldo)||0,fim=ini;
+    for(let i=0;i<60;i++){const d=v152Month(k);fim=Math.round((ini+d.aRec-d.aPag-(d.livre||0))*100)/100;if(k===m)return{ini,fim};ini=fim;k=nx(k)}
+    return null;
+  }
+  window.v166Caixa=caixa;
+  // painel do Início: o fim do mês é o que tem em conta + o que falta receber - o que falta pagar
   function block(){
-    if(!ACC.length)return '';
-    return `<div class="v166-acc">${ACC.map(a=>`<button type="button" class="v166-ac" onclick="v166Open('${a.id}')"><span class="lg">nu</span><span><small>${esc(a.name)}</small><b class="${Number(a.saldo)<0?'neg':''}">${brl(a.saldo)}</b></span></button>`).join('')}</div>`;
+    const a=ACC[0];if(!a)return '';const c=curM(),m=month(),x=caixa(m);if(!x)return '';
+    const d=v152Month(m),livre=Math.round((d.livre||0)*100)/100;const hoje=m===c;const mx=Math.max(Math.abs(x.ini),d.aRec,d.aPag,1);
+    const bar=(l,v,k)=>`<div class="bar"><span>${l}</span><div class="tr"><div class="fl ${k} num" style="width:${Math.max(0,v)/mx*100}%">${brl(v)}</div></div></div>`;
+    const pos=x.fim>=0;
+    return `<section class="c v151-enter v166-p" id="v166Cx">
+      <button type="button" class="v166-ac" onclick="v166Open('${a.id}')"><span class="lg"><svg viewBox="0 0 24 24"><path d="M3 8a3 3 0 0 1 3-3h11v3"/><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M16 14h2"/></svg></span><span class="a"><small>${hoje?'Saldo em conta':'Saldo inicial de '+nm(m)}</small><b class="${x.ini<0?'neg':''}">${brl(x.ini)}</b></span><span class="z">${hoje?'Ver extrato ›':''}</span></button>
+      <div class="res-head"><small>${pos?'Sobra':'Falta'} no fim de ${nm(m)}</small><span class="pill ${pos?'ok':'warn'}">${pos?'Positivo':'Negativo'}</span></div>
+      <div class="big num ${pos?'pos':'neg'}">${brl(x.fim)}</div>
+      <div class="bars">${bar(hoje?'Em conta':'Inicial',x.ini,'cx')}${bar('A receber',d.aRec,'in')}${bar('A pagar',d.aPag,'out')}${livre>0?bar('Orçamento',livre,'or'):''}</div>
+    </section>`;
   }
   function paint(){
     try{
-      if(typeof page==='undefined'||page!=='cards')return;
-      const tb=document.querySelector('#view .v158 .tb');if(!tb)return;
-      let ex=document.querySelector('#view .v166-acc');const h=block();
-      if(ex){if(h)ex.outerHTML=h;else ex.remove();return}
-      if(h)tb.insertAdjacentHTML('afterend',h);
-    }catch(e){}
+      if(typeof page==='undefined'||page!=='dashboard')return;
+      if(window.v161Re)v161Re();
+      const h=block();if(!h)return;
+      const ex=document.getElementById('v166Cx')||[...document.querySelectorAll('.v152 > section.c')].find(e=>e.querySelector('.res-head'));
+      if(ex)ex.outerHTML=h;
+      const res=document.querySelector('.v152 tr.res td:last-child');if(res)res.textContent='';
+    }catch(e){console.warn('v166',e)}
   }
   window.v166Open=async function(id){
     const a=ACC.find(x=>x.id===id);if(!a)return;
-    v155Sheet(`<div class="tt">${esc(a.name)}</div><div class="v166-big"><small>Saldo</small><b>${brl(a.saldo)}</b></div><div class="v166-mv" id="v166Mv"><div class="em">Carregando…</div></div>
+    v155Sheet(`<div class="tt">${esc(a.name)}</div><div class="v166-big"><small>Saldo em conta</small><b>${brl(a.saldo)}</b></div><div class="v166-mv" id="v166Mv"><div class="em">Carregando…</div></div>
       <div class="bt"><button type="button" class="gh" onclick="v155Close()">Fechar</button><button type="button" class="pr" onclick="v166Adjust('${id}')">Ajustar saldo</button></div>`);
     try{const {data}=await billySupabase.rpc('billy_account_moves',{p_id:id});const box=document.getElementById('v166Mv');if(!box)return;
       box.innerHTML=(data&&data.length)?data.map(m=>{const inn=Number(m.amount)>0;return `<div class="r"><div><b>${esc(m.description||'')}</b><small>${dm(m.paid_date)} · ${esc(first(m.by_name))}${m.via==='claude'?' via Claude':''}</small></div><span class="v ${inn?'in':''}">${inn?'+':'−'} ${brl(Math.abs(m.amount))}</span></div>`}).join(''):'<div class="em">Nenhuma movimentação ainda.</div>';
@@ -9071,7 +9101,7 @@ body.light-theme .fl.v166-fl select{background:#fff;color:#172235;border-color:#
   window.v166Adjust=function(id){
     const a=ACC.find(x=>x.id===id);if(!a)return;
     v155Sheet(`<div class="tt">Ajustar saldo</div><div class="nm">${esc(a.name)}</div>
-      <label class="fl"><span>Saldo atual no banco</span><div class="mv"><em>R$</em><input id="v166S" inputmode="decimal" value="${Number(a.saldo).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" onfocus="this.select()"></div></label>
+      <label class="fl"><span>Quanto tem hoje</span><div class="mv"><em>R$</em><input id="v166S" inputmode="decimal" value="${Number(a.saldo).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}" onfocus="this.select()"></div></label>
       <div class="bt"><button type="button" class="gh" onclick="v155Close()">Cancelar</button><button type="button" class="pr" onclick="v166AdjOk('${id}')">Salvar</button></div>`);
   };
   window.v166AdjOk=async function(id){
@@ -9080,32 +9110,8 @@ body.light-theme .fl.v166-fl select{background:#fff;color:#172235;border-color:#
     if(error){toast('Não consegui salvar o saldo.');return}
     v155Close();await loadAcc();try{v157Success('Saldo ajustado')}catch(e){}
   };
-  // campo "Conta" nas telas de pagar e receber
-  function field(){
-    if(!ACC.length)return '';
-    let last='';try{last=localStorage.getItem(LS)||''}catch(e){}
-    if(last&&!ACC.some(a=>a.id===last))last='';
-    return `<label class="fl v166-fl"><span>Conta</span><select id="v166Acc"><option value="">Não informar</option>${ACC.map(a=>`<option value="${a.id}" ${a.id===last?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`;
-  }
-  function inject(){const sh=document.querySelector('.v155-sheet');const bt=sh&&sh.querySelector('.bt');if(bt&&!sh.querySelector('#v166Acc')&&sh.querySelector('#v155V,#v160V'))bt.insertAdjacentHTML('beforebegin',field())}
-  ['v155Pay','v160PaySheet'].forEach(n=>{const o=window[n];if(typeof o!=='function')return;window[n]=function(){const r=o.apply(this,arguments);try{inject()}catch(e){}return r}});
-  function withAccount(n){
-    const o=window[n];if(typeof o!=='function')return;
-    window[n]=function(){
-      const el=document.getElementById('v166Acc');const acc=el?el.value:null;
-      const before=new Map((state.tx||[]).map(t=>[t.id,paidOf(t)]));
-      const r=o.apply(this,arguments);
-      if(acc!==null){
-        try{localStorage.setItem(LS,acc)}catch(e){}
-        let ch=false;(state.tx||[]).forEach(t=>{const b=before.get(t.id);if(b!==undefined&&Math.abs(paidOf(t)-b)>0.004){t.payAccount=acc||undefined;ch=true}});
-        if(ch){try{save()}catch(e){}setTimeout(loadAcc,4000)}
-      }
-      return r;
-    };
-  }
-  withAccount('v155Confirm');withAccount('v160PayOk');
-  // undo de pagamento atualiza o saldo depois de gravar
-  ['v155Undo','v160Unpay'].forEach(n=>{const o=window[n];if(typeof o!=='function')return;window[n]=function(){const r=o.apply(this,arguments);setTimeout(loadAcc,5000);return r}});
+  // caixa único: o servidor soma e desconta sozinho; aqui só atualiza o saldo depois de gravar
+  let tm=null;const oS=save;save=function(){const r=oS.apply(this,arguments);clearTimeout(tm);tm=setTimeout(()=>{loadAcc();setTimeout(loadAcc,5000)},3500);return r};window.save=save;
   const oR=render;render=function(){const r=oR.apply(this,arguments);paint();return r};window.render=render;
   (function wait(n){try{if(typeof authUser!=='undefined'&&authUser&&billySupabase){loadAcc();return}}catch(e){}if(n<60)setTimeout(()=>wait(n+1),500)})(0);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAcc()});
@@ -9143,6 +9149,7 @@ body.light-theme .fl.v166-fl select{background:#fff;color:#172235;border-color:#
 .v168 .dots i{width:6px;height:6px;border-radius:6px;background:rgba(143,163,187,.35);transition:width .3s,background .3s}
 .v168 .dots i.on{width:18px;background:#17e39a}
 body.light-theme .v168{background:#fff;border-color:#e3e8ef}
+@media (min-width:1025px){.v168 .deck{max-width:430px;margin-left:auto;margin-right:auto}}
 @media (prefers-reduced-motion:reduce){.v168 .cd{transition:none}}
 </style>
 <script id="v168-compra-js">
