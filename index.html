@@ -9274,11 +9274,15 @@ body.light-theme .v168{background:#fff;border-color:#e3e8ef}
 .v169 .vl{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ff8a98}
 .v169 .vl.in{color:#17e39a}
 .v169 .em{padding:10px 2px;color:#8fa3bb;font-size:13px;font-weight:700}
+.v169 .it.inc{background:rgba(23,227,154,.1);border:1px solid rgba(23,227,154,.32)}
+.v169 .it.inc .dt{background:#17e39a}.v169 .it.inc .dt b,.v169 .it.inc .dt small{color:#06130d!important}
+.v169 .it.inc .ds small{color:#7fd9b8}
+body.light-theme .v169 .it.inc{background:#e8faf2}body.light-theme .v169 .it.inc .ds small{color:#0b8a5c}
 body.light-theme .v169{background:#fff;border-color:#e3e8ef}
-body.light-theme .v169 .it{background:#f4f7fa}
+body.light-theme .v169 .it:not(.inc){background:#f4f7fa}
 body.light-theme .v169 .col.in .ch b,body.light-theme .v169 .vl.in{color:#0b9c68}
 body.light-theme .v169 .ch b,body.light-theme .v169 .vl{color:#d93a50}
-body.light-theme .v169 .it.late{background:#ffeef0}body.light-theme .v169 .it.today{background:#fff6e3}
+body.light-theme .v169 .it.late:not(.inc){background:#ffeef0}body.light-theme .v169 .it.today:not(.inc){background:#fff6e3}
 body.light-theme .v169 .it.late .ds small{color:#d93a50}body.light-theme .v169 .it.today .ds small{color:#a86a00}
 body.light-theme .v169 .it.today .dt small{color:#1a1206!important}
 body.light-theme .v169 .it.late .dt b,body.light-theme .v169 .it.late .dt small{color:#fff!important}
@@ -9319,13 +9323,13 @@ body.light-theme .v169 .it.late .dt b,body.light-theme .v169 .it.late .dt small{
   const N=5;
   function html(){
     const its=items(month());window.__v169=its.map((i,k)=>(i.k=k,i));
-    const row=i=>{const b=badge(i);return `<button type="button" class="it ${i.late?(i.kind==='in'?'today':'late'):''} ${i.today?'today':''}" onclick="v169Open(${i.k})">
+    const row=i=>{const b=badge(i);return `<button type="button" class="it ${i.kind==='in'?'inc':i.late?'late':i.today?'today':''}" onclick="v169Open(${i.k})">
         <div class="dt"><b>${pad(i.date.getDate())}/${pad(i.date.getMonth()+1)}</b><small>${b.t}</small></div>
         <div class="ds"><b>${esc(i.title)}</b><small>${esc(b.s)}</small></div>
         <div class="vl ${i.kind==='in'?'in':''}">${money(i.v)}</div></button>`};
     const col=(k,t,vz)=>{const l=its.filter(i=>i.kind===k),tot=l.reduce((s,i)=>s+i.v,0),op=ALL[k];
       return `<div class="col ${k}"><div class="ch"><span>${t}</span><b>${money(tot)}</b></div><div class="ls">${(op?l:l.slice(0,N)).map(row).join('')||`<div class="em">${vz}</div>`}</div>${l.length>N?`<button type="button" class="mr" onclick="v169All('${k}')">${op?'Ver menos':`Ver todos (${l.length})`}</button>`:''}</div>`};
-    return `<section class="c v169 v151-enter" id="v169Due"><div class="h"><h3>Próximos vencimentos</h3></div><div class="cols">${col('out','A pagar','Tudo pago.')}${col('in','A receber','Tudo recebido.')}</div></section>`;
+    return `<section class="c v169 v151-enter" id="v169Due"><div class="h"><h3>Próximos vencimentos</h3></div><div class="cols">${col('in','A receber','Tudo recebido.')}${col('out','A pagar','Tudo pago.')}</div></section>`;
   }
   window.v169Open=k=>{const i=(window.__v169||[])[k];if(i)i.open()};
   window.v169All=k=>{ALL[k]=!ALL[k];const el=document.getElementById('v169Due');if(el)el.outerHTML=html()};
