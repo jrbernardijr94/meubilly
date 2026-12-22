@@ -9179,12 +9179,14 @@ body.light-theme .v168{background:#fff;border-color:#e3e8ef}
       <div class="deck" id="v168Deck">${ORDER.map((r,i)=>cardHtml(r,i)).join('')}</div>
       <div class="dots" id="v168Dots">${ORDER.map((r,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></section>`;
   }
+  // cartas já passadas ficam fora da tela, à esquerda; puxar para a direita traz a última de volta
+  const OUT='translateX(-115%) rotate(-12deg)';
   function layout(){
     const deck=document.getElementById('v168Deck');if(!deck)return;const n=ORDER.length;
     deck.querySelectorAll('.cd').forEach(el=>{
-      const i=Number(el.dataset.i);const pos=(i-TOP+n)%n;
+      const pos=Number(el.dataset.i)-TOP;el.classList.remove('drag');el.style.zIndex=String(100-pos);
+      if(pos<0){el.style.transform=OUT;el.style.opacity='0';el.style.pointerEvents='none';el.classList.remove('bk');return}
       const vis=Math.min(pos,3);
-      el.style.zIndex=String(100-pos);
       el.style.transform=`translateX(${vis*15}px) scale(${1-vis*0.07})`;
       el.style.opacity=pos>3?'0':String(1-vis*0.18);
       el.style.pointerEvents=pos===0?'auto':'none';
@@ -9193,23 +9195,35 @@ body.light-theme .v168{background:#fff;border-color:#e3e8ef}
     const cnt=document.getElementById('v168Cnt');if(cnt)cnt.textContent=`${TOP+1} de ${n}`;
     document.querySelectorAll('#v168Dots i').forEach((d,i)=>d.classList.toggle('on',i===TOP));
   }
-  function go(dir){const n=ORDER.length;if(n<2)return;TOP=(TOP+(dir>0?1:-1)+n)%n;layout()}
+  function go(dir){TOP=Math.max(0,Math.min(ORDER.length-1,TOP+(dir>0?1:-1)));layout()}
   window.v168Go=go;
   function bind(){
     const deck=document.getElementById('v168Deck');if(!deck||deck.dataset.b)return;deck.dataset.b='1';layout();
-    let sx=0,sy=0,dx=0,el=null,horiz=null;
-    deck.addEventListener('touchstart',e=>{el=deck.querySelector(`.cd[data-i="${ORDER.length?((TOP)%ORDER.length):0}"]`);const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;horiz=null},{passive:true});
-    deck.addEventListener('touchmove',e=>{if(!el)return;const t=e.touches[0];const mx=t.clientX-sx,my=t.clientY-sy;
+    const card=i=>deck.querySelector(`.cd[data-i="${i}"]`);
+    let sx=0,sy=0,dx=0,on=false,horiz=null,lastTouch=0;
+    const start=(x,y)=>{sx=x;sy=y;dx=0;on=true;horiz=null};
+    const move=(x,y)=>{
+      if(!on)return;const mx=x-sx,my=y-sy;
       if(horiz===null&&(Math.abs(mx)>8||Math.abs(my)>8))horiz=Math.abs(mx)>Math.abs(my);
-      if(!horiz)return;dx=mx;el.classList.add('drag');el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`},{passive:true});
-    const end=()=>{if(!el)return;el.classList.remove('drag');
-      if(horiz&&Math.abs(dx)>60){if(dx<0){el.style.transform=`translateX(-420px) rotate(-14deg)`;el.style.opacity='0';setTimeout(()=>go(1),180)}else go(-1)}
-      else layout();el=null};
-    deck.addEventListener('touchend',end);deck.addEventListener('touchcancel',end);
-    // mouse / clique no computador
-    let md=false;deck.addEventListener('mousedown',e=>{md=true;sx=e.clientX;dx=0;horiz=true;el=deck.querySelector(`.cd[data-i="${TOP}"]`)});
-    window.addEventListener('mousemove',e=>{if(!md||!el)return;dx=e.clientX-sx;el.classList.add('drag');el.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`});
-    window.addEventListener('mouseup',()=>{if(!md)return;md=false;if(Math.abs(dx)<5){el&&el.classList.remove('drag');go(1);el=null;return}end()});
+      if(!horiz)return;dx=mx;const w=deck.offsetWidth||300;const cur=card(TOP),prev=card(TOP-1);
+      if(dx<0){
+        if(prev){prev.style.transform=OUT;prev.style.opacity='0'}
+        const k=TOP<ORDER.length-1?1:0.25;cur.classList.add('drag');cur.style.transform=`translateX(${dx*k}px) rotate(${dx*k/22}deg)`;
+      }else if(prev){
+        cur.style.transform='translateX(0px) scale(1)';
+        const p=Math.min(1,dx/(w*0.75));prev.classList.add('drag');prev.style.opacity='1';prev.style.transform=`translateX(${-115*(1-p)}%) rotate(${-12*(1-p)}deg)`;
+      }else{cur.classList.add('drag');cur.style.transform=`translateX(${dx*0.25}px)`}
+    };
+    const end=()=>{if(!on)return;on=false;if(horiz&&dx<-50)go(1);else if(horiz&&dx>50)go(-1);else layout()};
+    deck.addEventListener('touchstart',e=>{lastTouch=Date.now();start(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+    deck.addEventListener('touchmove',e=>move(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+    deck.addEventListener('touchend',()=>{lastTouch=Date.now();end()});deck.addEventListener('touchcancel',()=>{on=false;layout()});
+    // mouse: arrasta igual; clique na metade esquerda volta, na direita avança
+    deck.addEventListener('mousedown',e=>{if(Date.now()-lastTouch<800)return;e.preventDefault();start(e.clientX,e.clientY);
+      const mv=ev=>move(ev.clientX,ev.clientY);
+      const up=ev=>{window.removeEventListener('mousemove',mv);window.removeEventListener('mouseup',up);
+        if(horiz===null){on=false;const r=deck.getBoundingClientRect();go(ev.clientX<r.left+r.width/2?-1:1)}else end()};
+      window.addEventListener('mousemove',mv);window.addEventListener('mouseup',up)});
   }
   const oD=renderDashboard;
   renderDashboard=function(){const r=oD.apply(this,arguments);try{const h=html();if(h){const anchor=document.querySelector('.v152 > section.c');if(anchor){anchor.insertAdjacentHTML('afterend',h);bind()}}}catch(e){console.warn('v168',e)}return r};
