@@ -8860,7 +8860,7 @@ body.light-theme .v161{background:#fff;border-color:#e3e8ef}
   }
   window.v161Re=()=>{const el=document.getElementById('v161Plan');if(el){const h=html();if(h)el.outerHTML=h}};
   window.v161All=()=>{ALL=!ALL;const el=document.getElementById('v161Plan');if(el)el.outerHTML=html()};
-  window.v161Go=m=>{currentMonth=m;try{localStorage.setItem('fin.currentMonth',m)}catch(e){}window.scrollTo({top:0,behavior:'smooth'});render()};
+  window.v161Go=m=>{currentMonth=m;try{localStorage.setItem('fin.currentMonth',m)}catch(e){}render();const b=document.getElementById('v174Mes');if(b){const y=b.getBoundingClientRect().top+scrollY-(innerWidth<=1024?70:14);window.scrollTo({top:y,behavior:'smooth'})}};
   const oD=renderDashboard;
   renderDashboard=function(){const r=oD.apply(this,arguments);try{const s=document.querySelector('.v152 > section.c');const h=html();if(h){const g=document.querySelector('.v152 .g2');if(g)g.insertAdjacentHTML('beforebegin',h);else if(s)s.insertAdjacentHTML('afterend',h)}}catch(e){console.error(e)}return r};
 })();
@@ -9027,8 +9027,25 @@ body.light-theme #v163Load{background:#f4f7fa}
 .v166-ac b{display:block;font-size:20px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .v166-ac .z{margin-left:auto;text-align:right}.v166-ac .z b{font-size:15px;color:#cfe3e4}
 .v166-ac b.neg{color:#ff8a98!important}
-.v166-p .v166-ac{margin-bottom:16px;border-radius:16px}
-.v166-p .v166-ac .z{font-size:12.5px;font-weight:800;color:#7fd9c0}
+.v166-day{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.v166-ac em{display:block;font-style:normal;font-size:11px;font-weight:700;color:#7fb9ae;margin-top:2px}
+.v166-ac.iv{background:linear-gradient(135deg,#1b2a55,#0f1c35);border-color:rgba(90,140,255,.32)}
+.v166-ac.iv .lg{background:rgba(90,140,255,.18)}.v166-ac.iv .lg svg{stroke:#8fb1ff}.v166-ac.iv em{color:#93a8d6}
+body.light-theme .v166-ac.iv{background:linear-gradient(135deg,#eaf0ff,#f3f6fd)}
+body.light-theme .v166-ac em{color:#5b7390}
+.v174{display:grid;grid-template-columns:52px 1fr 52px;height:48px;border:1px solid rgba(120,160,200,.24);border-radius:16px;background:rgba(13,23,38,.96);overflow:hidden;position:sticky;top:10px;z-index:30;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.v174 button{all:unset;display:grid;place-items:center;color:#cfe0f2;font-size:24px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v174 .lb{display:flex;align-items:center;justify-content:center;gap:9px;border-left:1px solid rgba(120,160,200,.16);border-right:1px solid rgba(120,160,200,.16);font-weight:800;font-size:16px;color:#fff;cursor:pointer}
+.v174 .lb svg{width:19px;height:19px;fill:none;stroke:#3fa7ff;stroke-width:2;stroke-linecap:round}
+.v174 .lb em{font-style:normal;font-size:11px;font-weight:800;color:#17e39a;background:rgba(23,227,154,.12);padding:3px 7px;border-radius:99px}
+body.light-theme .v174{background:#fff;border-color:#c9d8e7}body.light-theme .v174 .lb,body.light-theme .v174 button{color:#172235}
+body.page-dashboard .topbar .v115-period{display:none!important}
+@media (max-width:1024px){
+  body.page-dashboard #v165Bar{display:none}
+  body.page-dashboard .main,body.page-dashboard.mobile-scrolled .main,body.page-dashboard.sidebar-collapsed .main,body.page-dashboard.mobile-scrolled.sidebar-collapsed .main{padding-top:92px!important}
+  .v174{top:66px}
+  .v166-ac{padding:13px 12px;gap:9px}.v166-ac .lg{width:34px;height:34px;border-radius:11px}.v166-ac .lg svg{width:18px;height:18px}.v166-ac b{font-size:17px}
+}
 .v152 .v166-p .bar .fl.cx{background:linear-gradient(90deg,#1f7fe0,#3fa7ff);color:#fff}
 .v152 .v166-p .bar .fl.or{background:linear-gradient(90deg,#e79a1c,#ffb22f);color:#1a1206}
 body.light-theme .v166-ac{background:linear-gradient(135deg,#e6fbf3,#eef6fb);color:#172235}
@@ -9053,6 +9070,7 @@ body.light-theme .fl.v166-fl select{background:#fff;color:#172235;border-color:#
   const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const dm=d=>{const p=String(d||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]:''};
   const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+  const cxa=()=>ACC.find(a=>(a.kind||'caixa')==='caixa'),inv=()=>ACC.find(a=>a.kind==='investimento');
   async function loadAcc(){try{const {data,error}=await billySupabase.rpc('billy_accounts');if(!error){ACC=data||[];try{localStorage.setItem(LS,JSON.stringify(ACC))}catch(e){}paint()}}catch(e){}}
   window.v166Reload=loadAcc;
   // Saldo em caixa: o que sobra num mês é o saldo inicial do seguinte
@@ -9061,39 +9079,74 @@ body.light-theme .fl.v166-fl select{background:#fff;color:#172235;border-color:#
   const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   const nm=m=>MN[Number(m.slice(5))-1];
   function caixa(m){
-    const a=ACC[0];if(!a)return null;let k=curM();if(m<k)return null;
+    const a=cxa();if(!a)return null;let k=curM();if(m<k)return null;
     let ini=Number(a.saldo)||0,fim=ini;
     for(let i=0;i<60;i++){const d=v152Month(k);fim=Math.round((ini+d.aRec-d.aPag-(d.livre||0))*100)/100;if(k===m)return{ini,fim};ini=fim;k=nx(k)}
     return null;
   }
   window.v166Caixa=caixa;
-  // painel do Início: o fim do mês é o que tem em conta + o que falta receber - o que falta pagar
-  function block(){
-    const a=ACC[0];if(!a)return '';const c=curM(),m=month(),x=caixa(m);if(!x)return '';
-    const d=v152Month(m),livre=Math.round((d.livre||0)*100)/100;const hoje=m===c;const mx=Math.max(Math.abs(x.ini),d.aRec,d.aPag,1);
+  const full=m=>{const t=nm(m);return t.charAt(0).toUpperCase()+t.slice(1)+' de '+m.slice(0,4)};
+  const IC={cx:'<svg viewBox="0 0 24 24"><path d="M3 8a3 3 0 0 1 3-3h11v3"/><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M16 14h2"/></svg>',iv:'<svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg>'};
+  // parte do dia: não depende do mês escolhido
+  function dayHtml(){
+    const a=cxa(),b=inv();if(!a)return '';
+    const t=(x,ic,cl,sub)=>`<button type="button" class="v166-ac ${cl}" onclick="v166Open('${x.id}')"><span class="lg">${ic}</span><span class="a"><small>${esc(x.name)}</small><b class="${Number(x.saldo)<0?'neg':''}">${brl(x.saldo)}</b><em>${sub}</em></span></button>`;
+    return `<div class="v166-day" id="v166Cx">${t(a,IC.cx,'','Livre para usar')}${b?t(b,IC.iv,'iv','Reserva'):''}</div>`;
+  }
+  function barHtml(){
+    const o=month()!==curM();
+    return `<div class="v174" id="v174Mes"><button type="button" aria-label="Mês anterior" onclick="shiftBillyMonth(-1)">‹</button><div class="lb" onclick="v165Today()"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>${full(month())}</span>${o?'<em>Hoje</em>':''}</div><button type="button" aria-label="Próximo mês" onclick="shiftBillyMonth(1)">›</button></div>`;
+  }
+  // parte do mês: caixa + o que falta receber - o que falta pagar
+  function monHtml(){
+    const m=month(),x=caixa(m);if(!x)return '';const d=v152Month(m),livre=Math.round((d.livre||0)*100)/100,hoje=m===curM();
+    const mx=Math.max(Math.abs(x.ini),d.aRec,d.aPag,1),pos=x.fim>=0;
     const bar=(l,v,k)=>`<div class="bar"><span>${l}</span><div class="tr"><div class="fl ${k} num" style="width:${Math.max(0,v)/mx*100}%">${brl(v)}</div></div></div>`;
-    const pos=x.fim>=0;
-    return `<section class="c v151-enter v166-p" id="v166Cx">
-      <button type="button" class="v166-ac" onclick="v166Open('${a.id}')"><span class="lg"><svg viewBox="0 0 24 24"><path d="M3 8a3 3 0 0 1 3-3h11v3"/><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M16 14h2"/></svg></span><span class="a"><small>${hoje?'Saldo em conta':'Saldo inicial de '+nm(m)}</small><b class="${x.ini<0?'neg':''}">${brl(x.ini)}</b></span><span class="z">${hoje?'Ver extrato ›':''}</span></button>
+    return `<section class="c v151-enter v166-p" id="v166Mes">
       <div class="res-head"><small>${pos?'Sobra':'Falta'} no fim de ${nm(m)}</small><span class="pill ${pos?'ok':'warn'}">${pos?'Positivo':'Negativo'}</span></div>
       <div class="big num ${pos?'pos':'neg'}">${brl(x.fim)}</div>
-      <div class="bars">${bar(hoje?'Em conta':'Inicial',x.ini,'cx')}${bar('A receber',d.aRec,'in')}${bar('A pagar',d.aPag,'out')}${livre>0?bar('Orçamento',livre,'or'):''}</div>
+      <div class="bars">${bar(hoje?'Caixa':'Saldo inicial',x.ini,'cx')}${bar('A receber',d.aRec,'in')}${bar('A pagar',d.aPag,'out')}${livre>0?bar('Orçamento',livre,'or'):''}</div>
     </section>`;
   }
+  const put=(id,h,after)=>{let e=document.getElementById(id);if(!h){if(e)e.remove();return after}
+    if(e){e.outerHTML=h}else after.insertAdjacentHTML('afterend',h);e=document.getElementById(id);if(after.nextElementSibling!==e)after.after(e);return e};
   function paint(){
     try{
       if(typeof page==='undefined'||page!=='dashboard')return;
+      const root=document.querySelector('#view .v152');if(!root)return;
       if(window.v161Re)v161Re();
-      const h=block();if(!h)return;
-      const ex=document.getElementById('v166Cx')||[...document.querySelectorAll('.v152 > section.c')].find(e=>e.querySelector('.res-head'));
-      if(ex)ex.outerHTML=h;
-      const res=document.querySelector('.v152 tr.res td:last-child');if(res)res.textContent='';
+      let at=root.querySelector('.billy-mobile-hero')||root.firstElementChild;
+      at=put('v166Cx',dayHtml(),at);
+      const dk=document.getElementById('v168Buy');if(dk){if(at.nextElementSibling!==dk)at.after(dk);at=dk}
+      at=put('v174Mes',barHtml(),at);
+      const h=monHtml(),old=[...root.children].find(e=>e.querySelector&&e.querySelector('.res-head')&&e.id!=='v166Mes');
+      if(h){if(old)old.remove();at=put('v166Mes',h,at)}else if(old&&at.nextElementSibling!==old)at.after(old);
+      if(h){const res=root.querySelector('tr.res td:last-child');if(res)res.textContent=''}
     }catch(e){console.warn('v166',e)}
   }
+  // guardar dinheiro: cria a conta a pagar que, ao ser paga, sai do Caixa e entra no Investimento
+  window.v174Save=function(){
+    const b=inv();if(!b||!b.category){toast('A categoria da reserva não foi encontrada.');return}
+    const t=new Date();const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+    v155Sheet(`<div class="tt">Guardar no Investimento</div>
+      <label class="fl"><span>Valor</span><div class="mv"><em>R$</em><input id="v174V" inputmode="decimal" value="500,00" onfocus="this.select()"></div></label>
+      <label class="fl"><span>Vencimento</span><input id="v174D" type="date" value="${iso}"></label>
+      <label class="fl v166-fl"><span>Repetir</span><select id="v174N"><option value="1">Só uma vez</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select></label>
+      <div class="bt"><button type="button" class="gh" onclick="v155Close()">Cancelar</button><button type="button" class="pr" onclick="v174Ok()">Criar conta</button></div>`);
+  };
+  window.v174Ok=function(){
+    let x=String(document.getElementById('v174V').value).replace(/[^\d,.]/g,'');if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');const v=Math.round((parseFloat(x)||0)*100)/100;
+    const d=document.getElementById('v174D').value,n=Number(document.getElementById('v174N').value)||1,cat=inv().category;
+    if(v<=0||!d){toast('Confere o valor e a data.');return}
+    if(!state.categories.includes(cat))state.categories.push(cat);
+    const base={type:'expense',description:'Investimento',amount:v,date:d,status:'pending',category:cat,card:'',invoiceMonth:'',installment:''};
+    state.tx.push(...(n>1?makeRecurringExpenseRows(base,n):[{...base,id:uid()}]));save();v155Close();
+    try{v157Success(n>1?n+' contas criadas':'Conta criada')}catch(e){}
+  };
   window.v166Open=async function(id){
     const a=ACC.find(x=>x.id===id);if(!a)return;
-    v155Sheet(`<div class="tt">${esc(a.name)}</div><div class="v166-big"><small>Saldo em conta</small><b>${brl(a.saldo)}</b></div><div class="v166-mv" id="v166Mv"><div class="em">Carregando…</div></div>
-      <div class="bt"><button type="button" class="gh" onclick="v155Close()">Fechar</button><button type="button" class="pr" onclick="v166Adjust('${id}')">Ajustar saldo</button></div>`);
+    v155Sheet(`<div class="tt">${esc(a.name)}</div><div class="v166-big"><small>Saldo</small><b>${brl(a.saldo)}</b></div><div class="v166-mv" id="v166Mv"><div class="em">Carregando…</div></div>
+      <div class="bt"><button type="button" class="gh" onclick="v166Adjust('${id}')">Ajustar saldo</button><button type="button" class="pr" onclick="${a.kind==='investimento'?'v174Save()':'v155Close()'}">${a.kind==='investimento'?'Guardar':'Fechar'}</button></div>`);
     try{const {data}=await billySupabase.rpc('billy_account_moves',{p_id:id});const box=document.getElementById('v166Mv');if(!box)return;
       box.innerHTML=(data&&data.length)?data.map(m=>{const inn=Number(m.amount)>0;return `<div class="r"><div><b>${esc(m.description||'')}</b><small>${dm(m.paid_date)} · ${esc(first(m.by_name))}${m.via==='claude'?' via Claude':''}</small></div><span class="v ${inn?'in':''}">${inn?'+':'−'} ${brl(Math.abs(m.amount))}</span></div>`}).join(''):'<div class="em">Nenhuma movimentação ainda.</div>';
     }catch(e){}
@@ -9407,7 +9460,7 @@ body.light-theme .v170{background:#fff;border-color:#e3e8ef}
     const m=SEL,d=v152Month(m);
     const used=new Map(d.catRows.map(r=>[r.name,r.v])),plan=new Map();
     (state.budgets||[]).filter(b=>b.month===m).forEach(b=>plan.set(b.category,(plan.get(b.category)||0)+Number(b.planned||0)));
-    const rows=[...new Set([...plan.keys(),...used.keys()])].map(n=>{const p=r2(plan.get(n)||0),u=r2(used.get(n)||0);return{n,p,u,l:r2(p-u)}}).filter(r=>r.p>0||r.u>0);
+    const rows=[...new Set([...plan.keys(),...used.keys()])].map(n=>{const p=r2(plan.get(n)||0),u=r2(used.get(n)||0);return{n,p,u,l:r2(p-u)}}).filter(r=>(r.p>0||r.u>0)&&r.n!=='Reserva');
     // com saldo primeiro, depois as estouradas, depois as que já estão todas comprometidas
     const g=r=>r.l>0.004?0:r.l<-0.004?1:2;
     rows.sort((a,b)=>g(a)-g(b)||(g(a)===1?a.l-b.l:g(a)===0?b.l-a.l:b.u-a.u));
