@@ -9776,7 +9776,7 @@ body.light-theme .v177-tg{background:#def7ec;color:#0b7a52}body.light-theme .v17
   document.addEventListener('click',e=>{if(!e.target.closest('#v177Side .add'))document.querySelector('#v177Side .add.op')?.classList.remove('op')});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('#v177Side .add.op')?.classList.remove('op')});
   let first=false;const oR=render;
-  render=function(){const r=oR.apply(this,arguments);try{if(authUser){side();if(!first){first=true;loadR()}}}catch(e){console.warn('v177',e)}return r};
+  render=function(){const r=oR.apply(this,arguments);try{if(authUser){side();if(!first&&authProfile?.current_workspace_id){first=true;loadR()}}}catch(e){console.warn('v177',e)}return r};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadR()});setInterval(()=>{if(document.visibilityState==='visible')loadR()},60000);
 })();
 </script>
